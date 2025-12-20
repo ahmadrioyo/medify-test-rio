@@ -8,6 +8,14 @@
     @endif
 
     <div class="form-group">
+        <label>Foto</label>
+        <input type="file" class="form-control" name="foto" required>
+        @if (isset($item->foto))
+            <img src="{{ asset('storage/' . $item->foto) }}" alt="">
+        @endif
+    </div>
+
+    <div class="form-group">
         <label>Nama</label>
         <input type="text" class="form-control" name="nama" required  value="{{$item->nama ?? ''}}">
     </div>
@@ -45,6 +53,17 @@
             <option @if($selected == 'Matkes') selected @endif>Matkes</option>
             <optio @if($selected == 'Umum') selected @endif>Umum</option>
             <optio @if($selected == 'ATK') selected @endif>ATK</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Kategori</label>
+        <select class="form-control" required name="categories[]" multiple>
+            @foreach ($categories as $cat)
+                <option value="{{ $cat->id }}" @if ($method == 'edit' && $item->categories->contains($cat->id)) selected @endif>
+                    {{ $cat->nama }}
+                </option>
+            @endforeach
         </select>
     </div>
 

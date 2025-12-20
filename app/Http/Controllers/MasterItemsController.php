@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\MasterItem;
 use Illuminate\Http\Request;
 
@@ -23,7 +24,9 @@ class MasterItemsController extends Controller
 
         if (!empty($kode)) $data_search = $data_search->where('kode', $kode);
         if (!empty($nama)) $data_search = $data_search->where('nama', 'LIKE', '%' . $nama . '%');
-        if (!empty($hargamin)) $data_search = $data_search->where('harga_beli', '>=', $hargamin)->where('harga_beli', '<=', $hargamax);
+        // if (!empty($hargamin)) $data_search = $data_search->where('harga_beli', '>=', $hargamin)->where('harga_beli', '<=', $hargamax);
+        if (!empty($hargamin)) $data_search = $data_search->where('harga_beli', '>=', $hargamin);
+        if (!empty($hargamax)) $data_search = $data_search->where('harga_beli', '<=', $hargamax);
 
         $data_search = $data_search->select('kode', 'nama', 'jenis', 'harga_beli', 'laba', 'supplier')->orderBy('id')->get();
 
@@ -37,12 +40,14 @@ class MasterItemsController extends Controller
     public function formView($method, $id = 0)
     {
         if ($method == 'new') {
-            $item = [];
+            $item = new MasterItem();
         } else {
-            $item = MasterItem::find($id);
+            $item = MasterItem::with('categories')->find($id);
         }
+
         $data['item'] = $item;
         $data['method'] = $method;
+        $data['categories'] = Category::all();
         return view('master_items.form.index', $data);
     }
 
@@ -56,10 +61,13 @@ class MasterItemsController extends Controller
     {
         if ($method == 'new') {
             $data_item = new MasterItem;
-            $kode = MasterItem::count('id');
-            $kode = $kode + 1;
-            $kode = str_pad($kode, 5, '0', STR_PAD_LEFT);
-            sleep(3);
+            // $kode = MasterItem::count('id');
+            // $kode = $kode + 1;
+            // $kode = str_pad($kode, 5, '0', STR_PAD_LEFT);
+            // sleep(3);
+            $lastId = MasterItem::max('id');
+            $newId = $lastId + 1;
+            $kode = str_pad($newId, 5, '0', STR_PAD_LEFT);
         } else {
             $data_item = MasterItem::find($id);
             $kode = $data_item->kode;
@@ -71,7 +79,16 @@ class MasterItemsController extends Controller
         $data_item->kode = $kode;
         $data_item->supplier = $request->supplier;
         $data_item->jenis = $request->jenis;
+
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $path = $file->storeAs('uploads/foto_items', $filename, 'public');
+            $data_item->foto = $path;
+        }
         $data_item->save();
+
+        $data_item->categories()->sync($request->categories ?? []);
 
         return redirect('master-items');
     }
@@ -111,5 +128,15 @@ class MasterItemsController extends Controller
         $array = ['Obat','Alkes','Matkes','Umum','ATK'];
         $random = rand(0,4);
         return $array[$random];
+    }
+
+    public function exportExcel()
+    {
+        $items = MasterItem::with('categories')->get();
+
+        header("Content-type: application/vnd-ms-excel");
+        header("Content-Disposition: attachment; filename=master_items.xls");
+
+        return view('master_items.excel', compact('items'));
     }
 }

@@ -51,8 +51,10 @@
                         if (obj_name == 'laba') return false;
                         array_temp.push(obj_value)
                     })
+                    var img = item.foto ? `<img src="{{ asset('storage/` + item.foto + `') }}" width="50"/>` : ' - ';
                     array_temp.push(harga_jual)
                     array_temp.push(item.supplier)
+                    array_temp.push(img)
                     array_temp.push(html)
 
 
