@@ -14,7 +14,7 @@ class Category extends Model
         'kode'
     ];
 
-    public function item()
+    public function items()
     {
         return $this->belongsToMany(MasterItem::class, 'category_master_items');
     }

@@ -15,9 +15,7 @@
             <tr>
                 <td>{{ $index + 1 }}</td>
                 <td>
-                    @foreach ($item->categories as $cat)
-                        {{ $cat->nama }}
-                    @endforeach
+                    {{ $item->categories->pluck('nama')->implode(', ') }}
                 </td>
                 <td>{{ $item->nama }}</td>
                 <td>{{ $item->supplier }}</td>

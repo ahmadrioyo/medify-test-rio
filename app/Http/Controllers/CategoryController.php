@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use PDF;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CategoryController extends Controller
 {
@@ -26,15 +26,17 @@ class CategoryController extends Controller
 
     public function show($id)
     {
-        $category = Category::with('item')->findOrFail($id);
+        $category = Category::with('items')->findOrFail($id);
+        
         return view('categories.show', compact('category'));
     }
 
-    public function printPDF($id)
+    public function printPdf($id)
     {
-        $category = Category::with('item')->findOrFail($id);
-        $pdf = PDF::loadView('categories.pdf', compact('category'));
-        return $pdf->download('category_'.$category->kode.'.pdf');
+        $category = Category::with('items')->findOrFail($id);
+        $pdf = Pdf::loadView('categories.pdf', compact('category'));
+        
+        return $pdf->stream('Laporan_Kategori_'.$category->kode.'.pdf');
     }
 
     public function create()

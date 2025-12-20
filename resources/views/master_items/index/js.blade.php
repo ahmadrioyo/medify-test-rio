@@ -20,6 +20,15 @@
         getData()
     })
 
+    $('body').on('click', '.btn-delete', function(e) {
+        e.preventDefault();
+        var id = $(this).data('id');
+
+        if (confirm('Yakin ingin menghapus data item ini?')) {
+            window.location.href = "{{ url('master-items/delete') }}/" + id;
+        }
+    });
+
     function getData(){
         
         $('#loading-filter').show();
@@ -35,28 +44,34 @@
             dataType: 'json',
             tryCount: 0,
             retryLimit: 3,
-            data: 'kode=' + filter_kode + '&nama=' + filter_nama + '&hargamin=' + filter_harga_min + '&hargamax=' + filter_harga_max,
+            data: 'kode=' + filter_kode + '&nama=' + filter_nama + '&hargamin=' + filter_harga_min + '&hargamax=' + filter_harga_max + '&start_date=' + start_date + '&end_date=' + end_date,
             success: function(results) {
                 var data = results.data
 
                 $.each(data, function(index, item) {
-                    array_temp = [];
-                    var harga_jual = item.harga_beli + item.harga_beli * item.laba / 100;
-                    harga_jual = Math.round(harga_jual)
-                    var kode = item.kode;
+                    var array_temp = [];
+                    var harga_jual = parseInt(item.harga_beli) + (parseInt(item.harga_beli) * parseInt(item.laba) / 100);
+                    harga_jual = Math.round(harga_jual);
 
-                    var html = `<a href="{{url('master-items/view/')}}/` + kode + `" class="btn btn-primary">View</a>`
+                    var img = ' - ';
+                    if (item.foto) {
+                        var url = "{{ asset('storage') }}/" + item.foto;
+                        img = `<img src="` + url + `" width="50" height="50" style="object-fit:cover" />`;
+                    }
 
-                    $.each(item, function(obj_name, obj_value) {
-                        if (obj_name == 'laba') return false;
-                        array_temp.push(obj_value)
-                    })
-                    var img = item.foto ? `<img src="{{ asset('storage/` + item.foto + `') }}" width="50"/>` : ' - ';
-                    array_temp.push(harga_jual)
-                    array_temp.push(item.supplier)
-                    array_temp.push(img)
-                    array_temp.push(html)
+                    var html = `
+                        <a href="{{url('master-items/view/')}}/` + item.kode + `" class="btn btn-sm btn-primary">View</a>
+                        <button class="btn btn-sm btn-danger btn-delete" data-id="` + item.id + `">Del</button>
+                    `;
 
+                    array_temp.push(item.kode);
+                    array_temp.push(item.nama);
+                    array_temp.push(item.jenis);
+                    array_temp.push(item.harga_beli);
+                    array_temp.push(harga_jual);
+                    array_temp.push(item.supplier);
+                    array_temp.push(img);
+                    array_temp.push(html);
 
                     dataTableObj.row.add(array_temp).draw(true);
                 });
